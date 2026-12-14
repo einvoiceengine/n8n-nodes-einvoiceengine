@@ -3,7 +3,7 @@ import type { IAuthenticateGeneric, Icon, ICredentialTestRequest, ICredentialTyp
 export class EInvoicingApi implements ICredentialType {
 	name = 'eInvoicingApi';
 
-	displayName = 'E-Invoicing API';
+	displayName = 'EInvoiceEngine API';
 
 	icon: Icon = 'file:einvoicing.svg';
 

@@ -1,12 +1,14 @@
 # n8n-nodes-einvoiceengine
 
-[n8n](https://n8n.io) community node for the [E-Invoicing API](https://einvoiceengine.com): validate, parse, convert and repair European e-invoices — XRechnung 3.0, EN 16931 (UBL and CII), Peppol BIS Billing 3.0, ZUGFeRD / Factur-X (XML or PDF/A-3), Facturae 3.2.x and KSeF FA(3).
+[n8n](https://n8n.io) node for [EInvoiceEngine](https://einvoiceengine.com): validate, parse, convert, create and repair European e-invoices — XRechnung 3.0, EN 16931 (UBL and CII), Peppol BIS Billing 3.0, ZUGFeRD / Factur-X (XML or PDF/A-3), Facturae 3.2.x and KSeF FA(3).
 
 Validation uses the official KoSIT validator with the official rule set of each format. Technical validation does not establish legal validity.
 
 ## Install
 
-In n8n: **Settings → Community Nodes → Install**, enter `n8n-nodes-einvoiceengine`.
+Verified by n8n ([integration page](https://n8n.io/integrations/e-invoicing/)): in the editor open the nodes panel (**+**), search for **E-Invoicing** and install it. Works on n8n Cloud and self-hosted.
+
+On self-hosted n8n you can also use **Settings → Community Nodes → Install** with `n8n-nodes-einvoiceengine`.
 
 Self-hosted from the command line:
 
@@ -16,7 +18,7 @@ cd ~/.n8n/nodes && npm install n8n-nodes-einvoiceengine
 
 ## Credentials
 
-Create an **E-Invoicing API** credential:
+Create an **EInvoiceEngine** credential:
 
 | Field | Value |
 |---|---|
@@ -32,10 +34,11 @@ The key is sent as `Authorization: Bearer <key>`. The credential test calls `GET
 | **Validate** | Checks the invoice with the official rules of its format | `status`, `valid`, `detected`, `summary`, `findings[]` (rule id, explanation, suggestion, location) |
 | **Parse to JSON** | Reads the invoice into the EN 16931 JSON model | `invoice` (seller, buyer, lines, totals, VAT breakdown …) |
 | **Convert** | UBL ↔ CII, to XRechnung, Peppol BIS, ZUGFeRD / Factur-X PDF, Facturae, KSeF; validated and round-trip checked | JSON with `validation` and `target`; the file in a binary property |
+| **Create Invoice** | Creates an XRechnung, EN 16931 (UBL or CII), Peppol BIS or ZUGFeRD / Factur-X PDF invoice from JSON in the EN 16931 JSON model (the shape *Parse to JSON* returns); validated before it is returned | JSON with `validation`, `target` and `warnings[]`; the file in a binary property |
 | **Repair → Analyze** | Explains a rejection: failing rules, the fields involved, repair proposals | `validation`, `proposals[]` |
 | **Repair → Apply Changes** | Applies field changes or proposal ids and validates the result | JSON with `validation` and `applied[]`; the fixed file in a binary property |
 
-**Input:** a binary property (XML or PDF, e.g. from *Read/Write Files from Disk*, *HTTP Request*, *Gmail* or *IMAP* attachments) or XML text.
+**Input:** a binary property (XML or PDF, e.g. from *Read/Write Files from Disk*, *HTTP Request*, *Gmail* or *IMAP* attachments) or XML text. *Create Invoice* takes the invoice as JSON instead (an object or JSON text, e.g. `{{ $json.invoice }}`); missing data is reported with the fields to fill in, never invented.
 
 **Options:** language of explanations (en, de, fr, es, it, pl, nl, pt), store the document in your account (off by default), rule-set version, ZUGFeRD profile, allow data loss, output binary property and file name.
 
@@ -48,6 +51,9 @@ IMAP Email (download attachments) → E-Invoicing *Validate* (binary field `atta
 
 **Produce ZUGFeRD PDFs from UBL**
 Read Files → E-Invoicing *Convert* (target *ZUGFeRD / Factur-X PDF*, profile *XRECHNUNG*) → Write Files / Send Email with the binary `data`.
+
+**Create an XRechnung from order data**
+Set / Code (build the invoice JSON) → E-Invoicing *Create Invoice* (target *XRechnung UBL*) → Send Email with the binary `data`.
 
 **Fix a missing buyer reference**
 E-Invoicing *Repair → Analyze* → review the proposal → E-Invoicing *Repair → Apply Changes* with field `buyerReference`.
